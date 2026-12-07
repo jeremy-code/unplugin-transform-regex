@@ -1,6 +1,6 @@
 import { transformAsync } from "@babel/core";
 import transformRegex from "babel-plugin-transform-regex";
-import { createUnplugin } from "unplugin";
+import { createUnplugin, type TransformResult } from "unplugin";
 
 import type { Options } from "./types.js";
 
@@ -25,8 +25,20 @@ export const unplugin = /* #__PURE__ */ createUnplugin<Options | undefined>(
 
       return {
         code: result.code,
-        map: result.map,
-      };
+        map:
+          result.map === null ?
+            undefined
+          : {
+              ...result.map,
+              sources: result.map.sources.map((source) => source ?? ""),
+              sourcesContent:
+                result.map.sourcesContent !== undefined ?
+                  [...result.map.sourcesContent]
+                : undefined,
+              names: [...result.map.names],
+              file: result.map.file ?? undefined,
+            },
+      } satisfies TransformResult;
     },
   }),
 );
