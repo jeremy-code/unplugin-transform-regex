@@ -30,9 +30,9 @@
     "test": "vitest --run"
   },
   "dependencies": {
-    "@babel/core": "^8.1.5",
-    "babel-plugin-transform-regex": "^6.1.0",
-    "tsrs": "7.1.0-rc.1",
+    "magic-string": "^1.4.5",
+    "oxc-parser": "^0.161.0",
+    "regex": "^6.1.0",
     "unplugin": "^3.7.0"
   },
   "devDependencies": {
@@ -40,13 +40,21 @@
     "@types/node": "^26.6.11",
     "oxfmt": "^0.81.0",
     "oxlint": "^1.96.0",
-    "regex": "^6.1.0",
     "rolldown": "^1.4.0",
     "rollup": "^4.70.0",
     "tsdown": "^0.23.8",
+    "tsrs": "7.1.0-rc.1",
     "typescript": "^7.0.2",
     "vite": "^8.4.1",
     "vitest": "^5.1.2"
+  },
+  "peerDependencies": {
+    "regexp-tree": "^0.1.27"
+  },
+  "peerDependenciesMeta": {
+    "regexp-tree": {
+      "optional": true
+    }
   },
   "devEngines": {
     "packageManager": {

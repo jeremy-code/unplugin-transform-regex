@@ -1,7 +1,7 @@
 import { defineConfig } from "tsdown";
 
 const tsdownConfig = defineConfig({
-  entry: ["./src/*.ts", "!./src/globals.d.ts"],
+  entry: ["./src/*.ts"],
   deps: {
     onlyBundle: [],
   },
