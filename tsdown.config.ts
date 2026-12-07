@@ -3,6 +3,7 @@ import { defineConfig } from "tsdown";
 const tsdownConfig = defineConfig({
   entry: ["./src/*.ts"],
   deps: {
+    neverBundle: ["vite", "rollup", "rolldown"],
     onlyBundle: [],
   },
   platform: "neutral",
@@ -11,7 +12,6 @@ const tsdownConfig = defineConfig({
   minify: "dce-only",
   unbundle: true,
   exports: true,
-  external: ["vite", "rollup", "rolldown"],
 });
 
 export default tsdownConfig;
