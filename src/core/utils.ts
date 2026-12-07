@@ -33,7 +33,7 @@ const getNonDynamicString = (node: Node) => {
     node.quasis.length === 1 &&
     node.quasis[0] !== undefined
   ) {
-    return node.quasis[0].value.raw;
+    return node.quasis[0].value.cooked;
   } else if (isStringRaw(node) && node.quasi.quasis[0] !== undefined) {
     return node.quasi.quasis[0].value.raw;
   }
