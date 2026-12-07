@@ -10,7 +10,7 @@ export const unplugin = /* #__PURE__ */ createUnplugin<Options | undefined>(
     transform: {
       async handler(code, id) {
         try {
-          return transformRegex(code, id, options);
+          return await transformRegex(code, id, options);
         } catch (error) {
           if (error instanceof AggregateError) {
             this.warn(error.message);
