@@ -8,6 +8,7 @@
   ],
   "license": "MIT",
   "author": "Jeremy Nguyen",
+  "files": [],
   "type": "module",
   "exports": {
     ".": "./dist/index.js",
