@@ -1,4 +1,4 @@
-import { createUnplugin, type TransformResult } from "unplugin";
+import { createUnplugin } from "unplugin";
 
 import { transformRegex } from "./core/transform.js";
 import type { Options } from "./types.js";
