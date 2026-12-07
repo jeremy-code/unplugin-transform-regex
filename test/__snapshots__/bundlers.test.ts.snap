@@ -1,0 +1,22 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`bundler integration > transforms code during a vite build 1`] = `"RegExp(\`(?:.)\`,\`v\`),RegExp(\`(?:\\\\d{4})-(?:\\\\d{2})-(?:\\\\d{2})\`,\`v\`),RegExp(\`^(?:2[0-4]\\\\d|25[0-5]|1\\\\d\\\\d|[1-9]?\\\\d)(?:\\\\.(?:2[0-4]\\\\d|25[0-5]|1\\\\d\\\\d|[1-9]?\\\\d)){3}$\`,\`v\`);"`;
+
+exports[`bundler integration > works with Rolldown 1`] = `
+"// test/fixtures/basic.ts
+const foo = /(?:.)/v;
+const bar = /(?:\\d{4})-(?:\\d{2})-(?:\\d{2})/v;
+const ipv4 = /^(?:2[0-4]\\d|25[0-5]|1\\d\\d|[1-9]?\\d)(?:\\.(?:2[0-4]\\d|25[0-5]|1\\d\\d|[1-9]?\\d)){3}$/v;
+export { bar, foo, ipv4 };
+"
+`;
+
+exports[`bundler integration > works with Rollup 1`] = `
+"const foo = /(?:.)/v;
+const bar = /(?:\\d{4})-(?:\\d{2})-(?:\\d{2})/v;
+// https://github.com/slevithan/babel-plugin-transform-regex/tree/main#-example
+const ipv4 = /^(?:2[0-4]\\d|25[0-5]|1\\d\\d|[1-9]?\\d)(?:\\.(?:2[0-4]\\d|25[0-5]|1\\d\\d|[1-9]?\\d)){3}$/v;
+
+export { bar, foo, ipv4 };
+"
+`;

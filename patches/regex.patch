@@ -1,0 +1,12 @@
+diff --git a/package.json b/package.json
+index a034b90e8c708d8f7183b77ba28ce2f5cc251279..f3fb66f4d626d1f28794425dffd94d900e97a192 100644
+--- a/package.json
++++ b/package.json
+@@ -5,6 +5,7 @@
+   "author": "Steven Levithan",
+   "license": "MIT",
+   "type": "module",
++  "sideEffects": false,
+   "exports": {
+     ".": {
+       "import": {
