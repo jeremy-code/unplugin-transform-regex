@@ -94,14 +94,12 @@ const transformRegex = async (
       }
     },
     TaggedTemplateExpression(node) {
-      if (
-        !(
-          (node.tag.type === "Identifier" && node.tag.name === "regex") ||
-          (node.tag.type === "CallExpression" &&
-            node.tag.callee.type === "Identifier" &&
-            node.tag.callee.name === "regex")
-        )
-      ) {
+      if (!(
+        (node.tag.type === "Identifier" && node.tag.name === "regex") ||
+        (node.tag.type === "CallExpression" &&
+          node.tag.callee.type === "Identifier" &&
+          node.tag.callee.name === "regex")
+      )) {
         return;
       }
 
@@ -131,9 +129,8 @@ const transformRegex = async (
         ) {
           const regexString = getNonDynamicString(expression.arguments[0]);
           if (regexString !== null) {
-            const flags =
-              expression.arguments[1] ?
-                getNonDynamicString(expression.arguments[1])
+            const flags = expression.arguments[1]
+              ? getNonDynamicString(expression.arguments[1])
               : null;
             return new RegExp(regexString, flags ?? undefined);
           }
