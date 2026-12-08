@@ -210,6 +210,9 @@ importers:
       '@types/node':
         specifier: ^26.6.11
         version: 26.6.11
+      dedent:
+        specifier: ^1.7.2
+        version: 1.7.2
       node:
         specifier: runtime:26.14.0
         version: runtime:26.14.0
@@ -1242,6 +1245,14 @@ packages:
   chai@6.3.0:
     resolution: {integrity: sha512-XWAtwJ6OHO+tj0EKCs0Y2UamnyOxseZWltU4x2U2wh8g4AigdjwvtUjvLP2tqkA/avxHEtzxNaqGq/YGNwckKg==}
     engines: {node: '>=18'}
+
+  dedent@1.7.2:
+    resolution: {integrity: sha512-WzMx3mW98SN+zn3hgemf4OzdmyNhhhKz5Ay0pUfQiMQ3e1g+xmTJWp/pKdwKVXhdSkAEGIIzqeuWrL3mV/AXbA==}
+    peerDependencies:
+      babel-plugin-macros: ^3.1.0
+    peerDependenciesMeta:
+      babel-plugin-macros:
+        optional: true
 
   deepmerge@4.3.1:
     resolution: {integrity: sha512-3sUqbMEc77XqpdNO7FRyRog+eW3ph+GYCbj+rK+uYyRMuwsVy0rMiVtPn+QJlKFvWP/1PYpapqYn0Me2knFn+A==}
@@ -2404,6 +2415,8 @@ snapshots:
   cac@7.1.1: {}
 
   chai@6.3.0: {}
+
+  dedent@1.7.2: {}
 
   deepmerge@4.3.1: {}
 

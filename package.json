@@ -39,6 +39,7 @@
   "devDependencies": {
     "@rollup/plugin-node-resolve": "^16.0.3",
     "@types/node": "^26.6.11",
+    "dedent": "^1.7.2",
     "oxfmt": "^0.81.0",
     "oxlint": "^1.96.0",
     "rolldown": "^1.4.0",
