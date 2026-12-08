@@ -1,12 +1,12 @@
-import { describe, it, expect } from "vitest";
-import { transformRegex } from "./transform.js";
-
 import dedent from "dedent";
-import { isObject } from "./utils.js";
+import { describe, it, expect } from "vitest";
+
 import type { Options } from "../types.js";
+import { transformRegex } from "./transform.js";
+import { isObject } from "./utils.js";
 
 describe("transformRegex", () => {
-  it.for<[string, string] | [string, string, Options]>([
+  it.for<[string, string | null, ...([Options] | [])]>([
     [
       dedent`
         import { regex } from "regex";
@@ -55,6 +55,14 @@ describe("transformRegex", () => {
         import { regex } from "regex";
         /a/gv;
       `,
+    ],
+    [
+      dedent`
+        import { regex } from "regex";
+        const callArg = "g";
+        regex(callArg)\`a\`;
+      `,
+      null,
     ],
   ])("%s", async ([code, expected, options]) => {
     const output = await transformRegex(code, "foo.js", options);

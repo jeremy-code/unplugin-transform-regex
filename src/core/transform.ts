@@ -61,6 +61,7 @@ const getOptimizedRegex = (
   if (optimizer === null) {
     return re;
   }
+  // https://github.com/slevithan/babel-plugin-transform-regex/blob/97095cd2f86f5ced1690c99eac2a4b9ab4669bb9/src/index.js#L211
   return optimizer
     .optimize(re, [
       // All options: https://github.com/DmitrySoshnikov/regexp-tree/tree/master/src/optimizer
@@ -103,10 +104,21 @@ const transformRegex = async (
         return;
       }
 
-      const regexOptions = getRegexOptions(
-        getRegexCallArg(node) ?? {},
-        options,
-      );
+      let regexOptions: string | RegexTagOptions | null = null;
+
+      if (
+        node.tag.type === "CallExpression" &&
+        node.tag.arguments.length === 1
+      ) {
+        const callArg = getRegexCallArg(node);
+        if (callArg === null) {
+          return;
+        }
+        regexOptions = getRegexOptions(callArg, options);
+      } else {
+        regexOptions = getRegexOptions({}, options);
+      }
+
       const quasis = node.quasi.quasis.map((quasi) => quasi.value.raw);
 
       let isDynamic: boolean = false;

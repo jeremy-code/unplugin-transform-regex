@@ -1,6 +1,7 @@
-import { describe, expect, it } from "vitest";
-import { getNonDynamicString, getSimpleObject } from "./utils.js";
 import type { Node } from "oxc-parser";
+import { describe, expect, it } from "vitest";
+
+import { getNonDynamicString, getSimpleObject } from "./utils.js";
 
 describe("getNonDynamicString", () => {
   it.for<[string, Node, string | null]>([
