@@ -2,9 +2,9 @@
 
 [github-actions]: https://www.github.com/jeremy-code/unplugin-transform-regex/actions/workflows/ci.yml
 [github-actions-badge]: https://www.github.com/jeremy-code/unplugin-transform-regex/actions/workflows/ci.yml/badge.svg
-[license-badge]: https://img.shields.io/github/license/jeremy-code/iconv-nano
-[npm-version-badge]: https://img.shields.io/npm/v/iconv-nano
-[npm-package]: https://www.npmjs.com/package/iconv-nano
+[license-badge]: https://img.shields.io/github/license/jeremy-code/unplugin-transform-regex
+[npm-version-badge]: https://img.shields.io/npm/v/unplugin-transform-regex
+[npm-package]: https://www.npmjs.com/package/unplugin-transform-regex
 
 [![GitHub Actions][github-actions-badge]][github-actions] [![License][license-badge]](LICENSE) [![NPM version][npm-version-badge]][npm-package]
 
