@@ -77,4 +77,13 @@ describe("transformRegex", () => {
     `;
     await expect(transformRegex(input, "foo.js")).rejects.toThrow(SyntaxError);
   });
+
+  it("should return null for dynamic strings", async () => {
+    const input = dedent`
+      import { regex } from "regex";
+      const a = ".";
+      regex\`\${a}\`;
+    `;
+    expect(await transformRegex(input, "foo.js")).toBe(null);
+  });
 });

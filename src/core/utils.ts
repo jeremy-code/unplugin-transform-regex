@@ -25,26 +25,10 @@ const getSimpleObject = (node: Node): Record<PropertyKey, unknown> | null => {
   return simpleObject;
 };
 
-const getNonDynamicString = (node: Node) => {
-  if (node.type === "Literal" && typeof node.value === "string") {
-    return node.value;
-  } else if (
-    node.type === "TemplateLiteral" &&
-    node.quasis.length === 1 &&
-    node.quasis[0] !== undefined
-  ) {
-    return node.quasis[0].value.cooked;
-  } else if (isStringRaw(node) && node.quasi.quasis[0] !== undefined) {
-    return node.quasi.quasis[0].value.raw;
-  }
-  return null;
-};
-
 const isObject = (val: unknown) => typeof val === "object" && val !== null;
 
 const isStringRaw = (node: Node): node is TaggedTemplateExpression =>
   node.type === "TaggedTemplateExpression" &&
-  node.quasi.quasis.length === 1 &&
   node.tag.type === "MemberExpression" &&
   !node.tag.computed &&
   node.tag.object.type === "Identifier" &&
@@ -52,4 +36,7 @@ const isStringRaw = (node: Node): node is TaggedTemplateExpression =>
   node.tag.property.type === "Identifier" &&
   node.tag.property.name === "raw";
 
-export { getSimpleObject, isObject, getNonDynamicString };
+const isNonNullArray = <T>(arr: (T | null)[]): arr is T[] =>
+  arr.every((item) => item !== null);
+
+export { getSimpleObject, isObject, isStringRaw, isNonNullArray };

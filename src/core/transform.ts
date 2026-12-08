@@ -5,11 +5,15 @@ import {
   type Node,
   type TaggedTemplateExpression,
 } from "oxc-parser";
-import { regex, type RegexTagOptions } from "regex";
+import type { RegexTagOptions } from "regex";
 import type { TransformResult } from "unplugin";
 
 import type { Options } from "../types.js";
-import { getNonDynamicString, getSimpleObject, isObject } from "./utils.js";
+import {
+  isRegexTaggedTemplateExpression,
+  transformTaggedTemplateExpression,
+} from "./transformRegexSource.js";
+import { getSimpleObject, isObject } from "./utils.js";
 
 const isSimpleOptionsObject = (options: unknown): options is RegexTagOptions =>
   isObject(options) &&
@@ -32,7 +36,13 @@ const getRegexCallArg = (
 
   if (args[0] !== undefined) {
     const arg = args[0];
-    const options = getNonDynamicString(arg) ?? getSimpleOptionsObject(arg);
+    // This means that template strings and `String.raw` won't count, but since
+    // a string implies regex flags and there really isn't any point in using
+    // literals for that, this is (hopefully) fine
+    const options =
+      arg.type === "Literal" && typeof arg.value === "string"
+        ? arg.value
+        : getSimpleOptionsObject(arg);
     if (options !== null) {
       return options;
     }
@@ -95,12 +105,7 @@ const transformRegex = async (
       }
     },
     TaggedTemplateExpression(node) {
-      if (!(
-        (node.tag.type === "Identifier" && node.tag.name === "regex") ||
-        (node.tag.type === "CallExpression" &&
-          node.tag.callee.type === "Identifier" &&
-          node.tag.callee.name === "regex")
-      )) {
+      if (!isRegexTaggedTemplateExpression(node)) {
         return;
       }
 
@@ -119,49 +124,20 @@ const transformRegex = async (
         regexOptions = getRegexOptions({}, options);
       }
 
-      const quasis = node.quasi.quasis.map((quasi) => quasi.value.raw);
-
-      let isDynamic: boolean = false;
-      const expressions = node.quasi.expressions.map((expression) => {
-        if (expression.type === "Literal" && "regex" in expression) {
-          const { flags, pattern } = expression.regex;
-          return new RegExp(pattern, flags);
-        }
-        if (
-          expression.type === "Literal" &&
-          typeof expression.value === "number"
-        ) {
-          return expression.value;
-        }
-        if (
-          expression.type === "NewExpression" &&
-          expression.callee.type === "Identifier" &&
-          expression.callee.name === "RegExp" &&
-          expression.arguments[0] !== undefined
-        ) {
-          const regexString = getNonDynamicString(expression.arguments[0]);
-          if (regexString !== null) {
-            const flags = expression.arguments[1]
-              ? getNonDynamicString(expression.arguments[1])
-              : null;
-            return new RegExp(regexString, flags ?? undefined);
-          }
-        }
-        const nonDynamicString = getNonDynamicString(expression);
-        if (nonDynamicString !== null) {
-          return nonDynamicString;
-        }
-        isDynamic = true;
-        return "";
+      let re = transformTaggedTemplateExpression(node, {
+        ...regexOptions,
+        subclass: false,
       });
 
-      if (isDynamic) {
+      if (
+        re === null ||
+        // `transformTaggedTemplateExpression` will only ever output a string
+        // when the template function is `String.raw`, which we know is already
+        // not true. Hence, this is only to satisify the type checker.
+        typeof re === "string"
+      ) {
         return;
       }
-      let re = regex({ ...regexOptions, subclass: false })(
-        { raw: quasis },
-        ...expressions,
-      );
       if (options.optimize && !regexOptions.force?.v) {
         re = getOptimizedRegex(optimizer, re);
       }
