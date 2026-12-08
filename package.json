@@ -37,6 +37,9 @@
     "unplugin": "^3.7.0"
   },
   "devDependencies": {
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
+    "@commitlint/types": "^21.3.0",
     "@rollup/plugin-node-resolve": "^16.0.3",
     "@types/node": "^26.6.11",
     "dedent": "^1.7.2",
