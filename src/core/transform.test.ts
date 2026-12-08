@@ -35,15 +35,14 @@ describe("transformRegex", () => {
         /(?:1)-(?:2)-(?:3)-(?:4)/v;
       `,
     ],
-    // TODO - I think this is wrong
     [
       dedent`
         import { regex } from "regex";
-        regex\`\${new RegExp("4", "g")}\`;
+        regex\`\${new RegExp("a", "i")}\`;
       `,
       dedent`
         import { regex } from "regex";
-        /(?:4)/v;
+        /(?i:a)/v;
       `,
     ],
     [
