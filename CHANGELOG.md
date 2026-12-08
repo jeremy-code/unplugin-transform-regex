@@ -1,5 +1,18 @@
 # unplugin-transform-regex
 
+## 0.0.2
+
+### Patch Changes
+
+- [`eeef27e`](https://github.com/jeremy-code/unplugin-transform-regex/commit/eeef27e4d1cfe2449adf27645f8ef852f0ada9c5) Thanks [@jeremy-code](https://github.com/jeremy-code)! - refactor: extract transformation code into separate module
+
+  - A good bit of the code was inlined into the transform part of the plugin; the
+    rest was in getNonDynamicString. The problem is nested template literals e.g.
+    regex`${`${1}`}` couldn't be handled. This is fixed with a mutually recursive
+    solution, so the same code that handles regex templates is also ran on inner
+    templates. While this isn't useful for now, it will be helpful once we attempt
+    to evaluate interpolated variables.
+
 ## 0.0.1
 
 ### Patch Changes
