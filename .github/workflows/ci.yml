@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    types: [opened, synchronize]
+  workflow_dispatch:
+
+permissions: {} # Each job defines its own permissions explicitly
+
+jobs:
+  build:
+    name: Build
+    permissions:
+      contents: read # Access to check out code
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out Git repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up pnpm package manager
+        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+        with:
+          cache: true
+          install: true
+
+      - name: Check types with TypeScript
+        run: pnpm run typecheck
+
+      - name: Lint code with Oxlint
+        run: pnpm run lint
+
+      - name: Check code formatting with Oxfmt
+        run: pnpm run format:check
+
+      - name: Run tests
+        run: pnpm run test
+
+      - name: Build
+        run: pnpm run build
