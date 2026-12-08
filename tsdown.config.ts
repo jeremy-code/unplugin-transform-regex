@@ -13,6 +13,8 @@ const tsdownConfig = defineConfig({
   treeshake: true,
   minify: "dce-only",
   unbundle: true,
+  publint: true,
+  attw: true,
   // Does not support "types" package.json export condition
   // https://github.com/rolldown/tsdown/issues/875
   exports: {
