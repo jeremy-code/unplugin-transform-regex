@@ -104,6 +104,16 @@ describe("transformRegex", () => {
     await expect(transformRegex(input, "foo.js")).rejects.toThrow(SyntaxError);
   });
 
+  it("should return null for non-regex identifier", async () => {
+    const input = dedent`
+      function regex(strings, ...values) {
+        return String.raw(strings, ...values)
+      }
+      regex\`abc\`
+    `;
+    expect(await transformRegex(input, "foo.js")).toBe(null);
+  });
+
   it("should return null for non-identifier variables", async () => {
     const inputs = [
       dedent`

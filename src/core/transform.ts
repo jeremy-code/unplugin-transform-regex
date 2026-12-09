@@ -64,6 +64,16 @@ const transformRegex = async (
           return;
         }
 
+        // Validate that the "regex" identifier originates from the "regex"
+        // package
+        const regexDeclaration = scopeTracker.getDeclaration("regex");
+        if (!(
+          regexDeclaration?.type === "Import" &&
+          regexDeclaration.importNode.source.value === "regex"
+        )) {
+          return;
+        }
+
         let re = transformTemplateExpressionOrLiteral(
           node,
           options,
