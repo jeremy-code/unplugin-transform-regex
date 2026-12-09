@@ -9,7 +9,7 @@ const tsdownConfig = defineConfig({
     onlyBundle: [],
   },
   platform: "neutral",
-  target: false,
+  target: "es2024",
   treeshake: true,
   minify: "dce-only",
   unbundle: true,
