@@ -1,8 +1,8 @@
-import {
-  type CallExpression,
-  type Node,
-  type TaggedTemplateExpression,
-  type TemplateLiteral,
+import type {
+  CallExpression,
+  Node,
+  TaggedTemplateExpression,
+  TemplateLiteral,
 } from "oxc-parser";
 import type { ScopeTracker, ScopeTrackerNode } from "oxc-walker";
 import { regex, type RegexTagOptions } from "regex";
@@ -68,12 +68,20 @@ const isRegexTaggedTemplateExpression = (node: TaggedTemplateExpression) =>
 
 /**
  * This and {@link transformRegexSource} are mutually recursive functions to
- * evaluate a {@link TaggedTemplateExpression} node that is either
- * `String.raw`abc``, regex("abc")`abc`, or regex`abc`.
+ * evaluate a {@link TaggedTemplateExpression} or {@link TemplateLiteral} node
+ * that is either "String.raw`abc`", "regex('g')`abc`", "regex`abc`", or
+ * "`abc`".
  *
- * It returns a `string` when the template function is `String.raw`, and a
- * `RegExp` when the template function is `regex`. Returns null when the
- * template function is anything else, or a dynamic variable is involved.
+ * It returns a `string` when the template function is `String.raw` or a bare
+ * string literal, and a `RegExp` when the template function is `regex`. Returns
+ * null when the template is anything else, or a dynamic variable that was not
+ * declared in the current file was used.
+ *
+ * `scopeTracker` is used for mapping identifiers to their declarations.
+ * Optional only for testing.
+ *
+ * `evaluatedNodes` maps each node's scoped identifier to its evaluated value.
+ * Prevents re-evaluating nodes unnecessarily and avoids infinite loops.
  */
 const transformTemplateExpressionOrLiteral = (
   node: TaggedTemplateExpression | TemplateLiteral,
@@ -135,7 +143,9 @@ const transformTemplateExpressionOrLiteral = (
 };
 
 /**
- * Resolves a node to a {@link InterpolatedValue} if possible.
+ * Resolves a node to a value that can be interpolated by the regex package.
+ * Returns null when it cannot resolve the value (e.g. comes from runtime value
+ * like function argument, is imported constant, etc.).
  */
 const transformRegexSource = (
   node: Node,
@@ -154,14 +164,14 @@ const transformRegexSource = (
       evaluatedNodes,
     );
   }
-  if (node.type === "Literal" && typeof node.value === "string") {
-    return node.value;
-  }
-  if (node.type === "Literal" && typeof node.value === "number") {
+  if (
+    node.type === "Literal" &&
+    (typeof node.value === "string" || typeof node.value === "number")
+  ) {
     return node.value;
   }
   if (node.type === "Literal" && "regex" in node) {
-    const { flags, pattern } = node.regex;
+    const { pattern, flags } = node.regex;
     return new RegExp(pattern, flags);
   }
   if (

@@ -35,20 +35,18 @@ const transformRegex = async (
 ): Promise<TransformResult | null> => {
   const { program, errors } = parseSync(id, code);
 
-  if (errors.length) {
+  if (errors.length > 0) {
     throw new AggregateError(errors);
   }
 
   const magicString = new MagicString(code);
-
-  const optimizer = options.optimize ? await import("regexp-tree") : null;
-
   const scopeTracker = new ScopeTracker();
   // Cache evaluatedNodes per file
   const evaluatedNodes = new WeakMap<
     ScopeTrackerNode,
     string | number | RegExp | null
   >();
+  const optimizer = options.optimize ? await import("regexp-tree") : null;
 
   walk(program, {
     scopeTracker,
