@@ -89,6 +89,16 @@ describe("transformRegex", () => {
         /\./v;
       `,
     ],
+    [
+      dedent`
+        import { regex } from "regex";
+        regex\`a\${regex\`b\`}\`;
+      `,
+      dedent`
+        import { regex } from "regex";
+        /a(?:b)/v;
+      `,
+    ],
   ])("%s", async ([code, expected, options]) => {
     const output = await transformRegex(code, "foo.js", options);
     expect(isObject(output) && "code" in output ? output.code : output).toEqual(

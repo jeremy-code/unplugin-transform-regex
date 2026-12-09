@@ -97,6 +97,7 @@ const transformRegex = async (
           node.end,
           `/${re.source}/${re.flags}`,
         );
+        this.skip();
         return;
       }
     },
