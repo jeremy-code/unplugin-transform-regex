@@ -217,11 +217,7 @@ const transformRegexSource = (
     }
 
     if (
-      !(
-        declaration.type === "Variable" &&
-        declaration.variableNode.declarations[0] !== undefined &&
-        declaration.variableNode.declarations[0].init !== null
-      ) ||
+      declaration.type !== "Variable" ||
       // `let` is explicitly mutable. While `var` is also mutable, there are use
       // cases where it may be used due to TDZ mechanics.
       declaration.variableNode.kind === "let"
@@ -229,8 +225,14 @@ const transformRegexSource = (
       return null;
     }
 
+    const declarator = declaration.variableNode.declarations.find(
+      (variableDeclarator) => variableDeclarator.id === declaration.node,
+    );
+    if (declarator?.init === undefined || declarator.init === null) {
+      return null;
+    }
     const evaluatedNode = transformRegexSource(
-      declaration.variableNode.declarations[0].init,
+      declarator.init,
       pluginOptions,
       scopeTracker,
       evaluatedNodes,
