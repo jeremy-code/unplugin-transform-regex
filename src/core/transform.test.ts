@@ -108,7 +108,7 @@ describe("transformRegex", () => {
       dedent`
         import { regex } from "regex";
         const a = "a", b = "b";
-        /y/v;
+        /b/v;
       `,
     ],
   ])("%s", async ([code, expected, options]) => {
