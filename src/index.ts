@@ -12,7 +12,7 @@ export const unplugin = /* #__PURE__ */ createUnplugin<Options | undefined>(
         id: { include: [/\.[cm]?[jt]sx?$/] },
         code: {
           include: [
-            /from\s+['"]regex['"]/,
+            /from\s*['"]regex['"]/,
             /import\(\s*['"]regex['"]\s*\)/,
             /require\(\s*['"]regex['"]\s*\)/,
           ],
