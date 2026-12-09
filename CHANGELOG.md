@@ -1,5 +1,20 @@
 # unplugin-transform-regex
 
+## 0.0.3
+
+### Patch Changes
+
+- [`562af6b`](https://github.com/jeremy-code/unplugin-transform-regex/commit/562af6b70bfdec016875e16004d1caad6eba4134) Thanks [@jeremy-code](https://github.com/jeremy-code)! - feat: implement variable parsing via oxc-walker
+
+  - Use oxc-walker and ScopeTracker to track which variables correspond to
+    constants that are in scope and process them.
+
+- [`856601c`](https://github.com/jeremy-code/unplugin-transform-regex/commit/856601c23b4907bdbb9404f2166fea9e51407b88) Thanks [@jeremy-code](https://github.com/jeremy-code)! - fix: filter transform to only JS/TS files
+
+- [`cc50294`](https://github.com/jeremy-code/unplugin-transform-regex/commit/cc50294b79ec3086ba1650a9a8d2cfa8069747ea) Thanks [@jeremy-code](https://github.com/jeremy-code)! - feat: validate regex package is in scope when making transformations
+
+- [`c356dd1`](https://github.com/jeremy-code/unplugin-transform-regex/commit/c356dd1f4190697e9adb5786fe88c063155b3380) Thanks [@jeremy-code](https://github.com/jeremy-code)! - feat: filter transform to only files that import regex package
+
 ## 0.0.2
 
 ### Patch Changes
