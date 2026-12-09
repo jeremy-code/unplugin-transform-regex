@@ -194,6 +194,9 @@ importers:
       oxc-parser:
         specifier: ^0.161.0
         version: 0.161.0
+      oxc-walker:
+        specifier: ^1.1.1
+        version: 1.1.1(@oxc-project/types@0.161.0)(oxc-parser@0.161.0)(rolldown@1.4.0)
       regex:
         specifier: ^6.1.0
         version: 6.1.0(patch_hash=dd32b2c2d5337011352164c0166c4a1a69f97fc10c73f85929d3bf2e63b54888)
@@ -237,9 +240,6 @@ importers:
       node:
         specifier: runtime:26.14.0
         version: runtime:26.14.0
-      oxc-walker:
-        specifier: ^1.1.1
-        version: 1.1.1(@oxc-project/types@0.161.0)(oxc-parser@0.161.0)(rolldown@1.4.0)
       oxfmt:
         specifier: ^0.81.0
         version: 0.81.0
