@@ -76,7 +76,7 @@
   },
   "dependencies": {
     "magic-string": "^1.4.5",
-    "oxc-parser": "^0.161.0",
+    "oxc-parser": "^0.162.0",
     "oxc-walker": "^1.1.1",
     "regex": "^6.1.0",
     "unplugin": "^3.7.0"
@@ -91,16 +91,16 @@
     "@rollup/plugin-node-resolve": "^16.0.3",
     "@types/node": "^26.6.11",
     "dedent": "^1.7.2",
-    "lefthook": "^2.3.1",
-    "oxfmt": "^0.81.0",
-    "oxlint": "^1.96.0",
+    "lefthook": "^2.3.2",
+    "oxfmt": "^0.82.0",
+    "oxlint": "^1.97.0",
     "publint": "^0.3.25",
     "rolldown": "^1.4.0",
-    "rollup": "^4.70.0",
-    "tsdown": "^0.23.8",
-    "tsrs": "7.1.0-rc.1",
+    "rollup": "^4.70.1",
+    "tsdown": "^0.23.9",
+    "tsrs": "7.1.0-rc.2",
     "typescript": "^7.0.2",
-    "vite": "^8.4.1",
+    "vite": "^8.4.2",
     "vitest": "^5.1.2"
   },
   "peerDependencies": {
@@ -114,12 +114,12 @@
   "devEngines": {
     "packageManager": {
       "name": "pnpm",
-      "version": "12.26.0",
+      "version": "12.28.0",
       "onFail": "download"
     },
     "runtime": {
       "name": "node",
-      "version": "26.14.0",
+      "version": "26.15.0",
       "onFail": "download"
     }
   }
