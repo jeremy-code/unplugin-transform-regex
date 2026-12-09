@@ -9,7 +9,7 @@ export const unplugin = /* #__PURE__ */ createUnplugin<Options | undefined>(
     enforce: "pre",
     transform: {
       filter: {
-        id: { include: [/\.[cm]?[jt]sx?$/] },
+        id: { include: [/\.[cm]?[jt]sx?$/], exclude: [/node_modules/] },
         code: {
           include: [
             /from\s*['"]regex['"]/,
