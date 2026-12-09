@@ -104,17 +104,31 @@ export default {
 
 ## Usage
 
+<!-- [[[cog
+from pathlib import Path
+
+import cog
+
+cog.outl(
+    f"\n```ts\n"
+    f"{"".join(Path("src/types.ts").read_text().splitlines(keepends=True)[:-2])}"
+    f"```\n"
+)
+]]] -->
+
 ```ts
 interface Options {
   /**
    * Remove imports from `regex` after transforming the file.
+   *
+   * This only exists for compatibaility with babel-plugin-transform-regex.
+   * Prefer using a bundler with dead code elimination.
    */
   removeImport?: boolean;
   /**
    * Disable the implicit Unicode Sets (`v`) flag for transformed expressions.
    */
   disableUnicodeSets?: boolean;
-
   /**
    * Add this comment at the beginning of processed files.
    */
@@ -125,6 +139,8 @@ interface Options {
   optimize?: boolean;
 }
 ```
+
+<!-- [[[end]]] -->
 
 ## License
 
