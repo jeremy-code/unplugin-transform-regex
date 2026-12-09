@@ -8,6 +8,9 @@ export const unplugin = /* #__PURE__ */ createUnplugin<Options | undefined>(
     name: "unplugin-regex",
     enforce: "pre",
     transform: {
+      filter: {
+        id: { include: [/\.[cm]?[jt]sx?$/] },
+      },
       async handler(code, id) {
         try {
           return await transformRegex(code, id, options);
