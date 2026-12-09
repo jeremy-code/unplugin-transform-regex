@@ -63,6 +63,32 @@ describe("transformRegex", () => {
       `,
       null,
     ],
+    [
+      dedent`
+        import { regex } from "regex";
+        const a = ".";
+        regex\`\${a}-\${a}\`;
+      `,
+      dedent`
+        import { regex } from "regex";
+        const a = ".";
+        /(?:\.)-(?:\.)/v;
+      `,
+    ],
+    [
+      dedent`
+        import { regex } from "regex";
+        const a = ".";
+        const b = a;
+        regex\`\${b}\`;
+      `,
+      dedent`
+        import { regex } from "regex";
+        const a = ".";
+        const b = a;
+        /\./v;
+      `,
+    ],
   ])("%s", async ([code, expected, options]) => {
     const output = await transformRegex(code, "foo.js", options);
     expect(isObject(output) && "code" in output ? output.code : output).toEqual(
@@ -78,12 +104,88 @@ describe("transformRegex", () => {
     await expect(transformRegex(input, "foo.js")).rejects.toThrow(SyntaxError);
   });
 
-  it("should return null for dynamic strings", async () => {
+  it("should return null for non-identifier variables", async () => {
+    const inputs = [
+      dedent`
+        import { regex } from "regex";
+
+        function foo(a) {
+          regex\`\${a}\`;
+        }
+      `,
+      dedent`
+        import { regex } from "regex";
+        import { a } from "./a.js";
+
+        regex\`\${a}\`;
+      `,
+      dedent`
+        import { regex } from "regex";
+
+        const { a } = { a: "." };
+        regex\`\${a}\`;
+      `,
+    ];
+    inputs.forEach(async (input) =>
+      expect(await transformRegex(input, "foo.js")).toBe(null),
+    );
+  });
+
+  it("should return valid RegExp", async () => {
     const input = dedent`
       import { regex } from "regex";
-      const a = ".";
-      regex\`\${a}\`;
+
+      const year = new RegExp(String.raw\`\d{4}(?:\d{2})?\`);
+      const month = /\d{2}/;
+      const day = regex\`\d{\${2}}\`;
+      const date = regex\`
+        # Comment
+        \${year}-\${month}-\${day}
+      \`;
+      const hours = new RegExp("\\d{2}");
+      const minutes = hours;
+      const seconds = minutes;
+      const milliseconds = /\d{3}/;
+      const secondsOrMilliseconds = regex\`\${seconds}(?:.\${milliseconds})?\`
+      const time = regex\`\${hours}:\${minutes}(?::\${secondsOrMilliseconds})?Z\`;
+      const datetime = regex\`\${date}T\${time}\`;
     `;
-    expect(await transformRegex(input, "foo.js")).toBe(null);
+
+    const output = await transformRegex(input, "foo.js", {
+      removeImport: true,
+    });
+    const code =
+      isObject(output) && "code" in output
+        ? output.code
+        : (output?.toString() ?? "");
+    // oxlint-disable-next-line typescript/no-implied-eval -- the input is controlled by us + this is testing
+    const dateRegex: RegExp = new Function(
+      dedent`
+        ${code}
+        return date;
+      `,
+    )();
+    expect(dateRegex).toBeInstanceOf(RegExp);
+    expect(dateRegex.test("1968-06-01")).toBe(true);
+    expect(dateRegex.test("275760-09-13")).toBe(true);
+    expect(dateRegex.source).toEqual(
+      /(?:\d{4}(?:\d{2})?)-(?:\d{2})-(?:\d{2})/v.source,
+    );
+
+    // oxlint-disable-next-line typescript/no-implied-eval -- the input is controlled by us + this is testing
+    const dateTimeRegex: RegExp = new Function(
+      dedent`
+        ${code}
+        return datetime;
+      `,
+    )();
+    expect(dateTimeRegex).toBeInstanceOf(RegExp);
+    expect(dateTimeRegex.test("2026-12-09T07:24:00Z")).toBe(true);
+    expect(dateTimeRegex.test("2026-12-09T07:24:00.000Z")).toBe(true);
+    expect(dateTimeRegex.test("275760-09-13T07:24:00Z")).toBe(true);
+    expect(dateTimeRegex.source).toEqual(
+      /(?:\d{4}(?:\d{2})?)-(?:\d{2})-(?:\d{2})T(?:(?:\d{2}):(?:\d{2})(?::(?:(?:\d{2})(?:.(?:\d{3}))?))?Z)/v
+        .source,
+    );
   });
 });

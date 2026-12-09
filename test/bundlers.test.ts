@@ -8,12 +8,14 @@ import { expect, it, describe } from "vitest";
 
 import pluginTransformRegex from "../src/index.js";
 
-const fixture = fileURLToPath(new URL("./fixtures/basic.ts", import.meta.url));
-
-describe("bundler integration", () => {
+describe.for(
+  ["basic.ts", "nested.ts"].map((filename) =>
+    fileURLToPath(new URL(`./fixtures/${filename}`, import.meta.url)),
+  ),
+)("bundler integration", (fixturePath) => {
   it("works with Rolldown", async () => {
     const bundle = await rolldown({
-      input: fixture,
+      input: fixturePath,
       plugins: [pluginTransformRegex.rolldown()],
     });
     const { output } = await bundle.generate({ format: "es" });
@@ -22,7 +24,7 @@ describe("bundler integration", () => {
 
   it("works with Rollup", async () => {
     const bundle = await rollup({
-      input: fixture,
+      input: fixturePath,
       plugins: [pluginTransformRegex.rollup(), nodeResolve()],
     });
     const { output } = await bundle.generate({ format: "es" });
@@ -31,7 +33,7 @@ describe("bundler integration", () => {
 
   it("transforms code during a vite build", async () => {
     const result = await build({
-      input: fixture,
+      input: fixturePath,
       logLevel: "silent",
       build: {
         write: false, // Prevents writing dist/ files to disk during tests
@@ -40,7 +42,7 @@ describe("bundler integration", () => {
     });
     const output = Array.isArray(result) ? result[0] : result;
     if (output === undefined || !("output" in output)) {
-      throw new Error("dfsd");
+      throw new Error("Vite produced no ouput chunks");
     }
     const mainChunk = output.output.find(
       (chunk): chunk is OutputChunk => chunk.type === "chunk" && chunk.isEntry,

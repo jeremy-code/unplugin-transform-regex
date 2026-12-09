@@ -1,5 +1,6 @@
 import { MagicString } from "magic-string";
-import { Visitor, parseSync } from "oxc-parser";
+import { parseSync } from "oxc-parser";
+import { ScopeTracker, walk, type ScopeTrackerNode } from "oxc-walker";
 import type { TransformResult } from "unplugin";
 
 import type { Options } from "../types.js";
@@ -42,34 +43,56 @@ const transformRegex = async (
 
   const optimizer = options.optimize ? await import("regexp-tree") : null;
 
-  new Visitor({
-    ImportDeclaration(node) {
-      if (options.removeImport && node.source.value === "regex") {
-        magicString.remove(node.start, node.end);
-      }
-    },
-    TaggedTemplateExpression(node) {
-      if (!isRegexTaggedTemplateExpression(node)) {
+  const scopeTracker = new ScopeTracker();
+  // Cache evaluatedNodes per file
+  const evaluatedNodes = new WeakMap<
+    ScopeTrackerNode,
+    string | number | RegExp | null
+  >();
+
+  walk(program, {
+    scopeTracker,
+    enter(node) {
+      if (node.type === "ImportDeclaration") {
+        if (options.removeImport && node.source.value === "regex") {
+          magicString.remove(node.start, node.end);
+        }
         return;
       }
+      if (node.type == "TaggedTemplateExpression") {
+        if (!isRegexTaggedTemplateExpression(node)) {
+          return;
+        }
 
-      let re = transformTemplateExpressionOrLiteral(node, options);
+        let re = transformTemplateExpressionOrLiteral(
+          node,
+          options,
+          scopeTracker,
+          evaluatedNodes,
+        );
 
-      if (
-        re === null ||
-        // `transformTaggedTemplateExpression` will only ever output a string
-        // when the template function is `String.raw`, which we know is already
-        // not true. Hence, this is only to satisify the type checker.
-        typeof re === "string"
-      ) {
+        if (
+          re === null ||
+          // `transformTaggedTemplateExpression` will only ever output a string
+          // when the template function is `String.raw` or it is a bare string
+          // literal, which we know is already not true. Hence, this is only to
+          // satisify the type checker.
+          typeof re === "string"
+        ) {
+          return;
+        }
+        if (options.optimize && re.flags.includes("v")) {
+          re = getOptimizedRegex(optimizer, re);
+        }
+        magicString.overwrite(
+          node.start,
+          node.end,
+          `/${re.source}/${re.flags}`,
+        );
         return;
       }
-      if (options.optimize && re.flags.includes("v")) {
-        re = getOptimizedRegex(optimizer, re);
-      }
-      magicString.overwrite(node.start, node.end, `/${re.source}/${re.flags}`);
     },
-  }).visit(program);
+  });
 
   if (options.headerComment) {
     const comment = `/*\n${options.headerComment}\n*/`;
