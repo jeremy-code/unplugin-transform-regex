@@ -223,14 +223,71 @@ describe("transformTaggedTemplateExpression", () => {
       /.*/v,
     ],
     [
-      "arg",
+      "arg (object)",
       {
         type: "TaggedTemplateExpression",
         tag: {
           type: "CallExpression",
           callee: { type: "Identifier", name: "regex", start: 0, end: 5 },
           arguments: [
-            { type: "Literal", value: "g", raw: "'g'", start: 6, end: 9 },
+            {
+              type: "ObjectExpression",
+              properties: [
+                {
+                  type: "Property",
+                  kind: "init",
+                  key: { type: "Identifier", name: "flags", start: 8, end: 13 },
+                  value: {
+                    type: "Literal",
+                    value: "g",
+                    raw: '"g"',
+                    start: 15,
+                    end: 18,
+                  },
+                  method: false,
+                  shorthand: false,
+                  computed: false,
+                  start: 8,
+                  end: 18,
+                },
+              ],
+              start: 6,
+              end: 20,
+            },
+          ],
+          optional: false,
+          start: 0,
+          end: 21,
+        },
+        quasi: {
+          type: "TemplateLiteral",
+          quasis: [
+            {
+              type: "TemplateElement",
+              value: { raw: ".*", cooked: ".*" },
+              tail: true,
+              start: 22,
+              end: 24,
+            },
+          ],
+          expressions: [],
+          start: 21,
+          end: 25,
+        },
+        start: 0,
+        end: 25,
+      },
+      /.*/gv,
+    ],
+    [
+      "arg (string)",
+      {
+        type: "TaggedTemplateExpression",
+        tag: {
+          type: "CallExpression",
+          callee: { type: "Identifier", name: "regex", start: 0, end: 5 },
+          arguments: [
+            { type: "Literal", value: "d", raw: '"d"', start: 6, end: 9 },
           ],
           optional: false,
           start: 0,
@@ -254,7 +311,7 @@ describe("transformTaggedTemplateExpression", () => {
         start: 0,
         end: 14,
       },
-      /.*/gv,
+      /.*/dv,
     ],
   ])("%s", ([, node, expected]) => {
     expect(transformRegexSource(node)).toEqual(expected);
