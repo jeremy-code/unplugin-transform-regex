@@ -157,6 +157,8 @@ export { dateRegex, dateTimeRegex };
 
 <!-- [[[end]]] -->
 
+The plugin accepts the following options:
+
 <!-- [[[cog
 from pathlib import Path
 
