@@ -42,7 +42,10 @@ const transformRegex = async (
   const { program, errors } = parseSync(id, code);
 
   if (errors.length > 0) {
-    throw new AggregateError(errors);
+    throw new AggregateError(
+      errors,
+      `Failed to parse ${id}:\n${errors.map((error) => error.message).join("\n")}`,
+    );
   }
 
   const magicString = new MagicString(code);
