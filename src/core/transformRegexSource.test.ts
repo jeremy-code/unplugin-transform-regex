@@ -155,7 +155,7 @@ describe("transformRegexSource", () => {
       "1",
     ],
   ])("%s", ([, node, expected]) => {
-    expect(transformRegexSource(node, { subclass: false })).toBe(expected);
+    expect(transformRegexSource(node)).toBe(expected);
   });
 });
 
@@ -254,10 +254,9 @@ describe("transformTaggedTemplateExpression", () => {
         start: 0,
         end: 14,
       },
-      // TODO: Update this so that it parses args
-      /.*/v,
+      /.*/gv,
     ],
   ])("%s", ([, node, expected]) => {
-    expect(transformRegexSource(node, { subclass: false })).toEqual(expected);
+    expect(transformRegexSource(node)).toEqual(expected);
   });
 });

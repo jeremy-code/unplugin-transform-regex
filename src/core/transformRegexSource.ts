@@ -1,7 +1,62 @@
-import { type Node, type TaggedTemplateExpression } from "oxc-parser";
+import {
+  type CallExpression,
+  type Node,
+  type TaggedTemplateExpression,
+} from "oxc-parser";
 import { regex, type InterpolatedValue, type RegexTagOptions } from "regex";
 
-import { isNonNullArray, isObject, isStringRaw } from "./utils.js";
+import type { Options } from "../types.js";
+import {
+  getSimpleObject,
+  isNonNullArray,
+  isObject,
+  isStringRaw,
+} from "./utils.js";
+
+const isSimpleOptionsObject = (options: unknown): options is RegexTagOptions =>
+  isObject(options) &&
+  (("flags" in options && typeof options.flags === "string") ||
+    ("force" in options && isObject(options.force)) ||
+    ("disable" in options && isObject(options.disable)));
+
+const getSimpleOptionsObject = (node: Node): RegexTagOptions | null => {
+  const options = getSimpleObject(node);
+  if (isSimpleOptionsObject(options)) {
+    return options;
+  }
+  return null;
+};
+
+const getRegexCallArg = (
+  node: CallExpression,
+): string | RegexTagOptions | null => {
+  const args = node.arguments;
+  const firstArg = args[0];
+
+  if (firstArg !== undefined) {
+    // This means that template strings and `String.raw` won't count, but since
+    // a string implies regex flags and there really isn't any point in using
+    // literals for that, this is (hopefully) fine
+    return firstArg.type === "Literal" && typeof firstArg.value === "string"
+      ? firstArg.value
+      : getSimpleOptionsObject(firstArg);
+  }
+  return null;
+};
+
+function getRegexOptions(
+  callArg: string | RegexTagOptions = {},
+  pluginOptions: Options = {},
+): RegexTagOptions {
+  const options: RegexTagOptions =
+    typeof callArg === "string" ? { flags: callArg } : callArg;
+  // The optimizer doesn't support flag v
+  if (pluginOptions.disableUnicodeSets || pluginOptions.optimize) {
+    options.disable ??= {};
+    options.disable.v = true;
+  }
+  return options;
+}
 
 const isRegexTaggedTemplateExpression = (node: TaggedTemplateExpression) =>
   (node.tag.type === "Identifier" && node.tag.name === "regex") ||
@@ -20,16 +75,32 @@ const isRegexTaggedTemplateExpression = (node: TaggedTemplateExpression) =>
  */
 const transformTaggedTemplateExpression = (
   node: TaggedTemplateExpression,
-  regexTagOptions: RegexTagOptions & { subclass: false },
+  pluginOptions?: Options,
 ): string | RegExp | null => {
   const expressions = node.quasi.expressions.map((expression) =>
-    transformRegexSource(expression, regexTagOptions),
+    transformRegexSource(expression, pluginOptions),
   );
   if (!isNonNullArray(expressions)) {
     return null;
   }
   if (isRegexTaggedTemplateExpression(node)) {
-    return regex(regexTagOptions)(
+    const callArg =
+      node.tag.type === "CallExpression" ? getRegexCallArg(node.tag) : null;
+
+    if (
+      node.tag.type === "CallExpression" &&
+      node.tag.arguments.length === 1 &&
+      callArg === null
+    ) {
+      return null;
+    }
+
+    const regexOptions = getRegexOptions(
+      typeof callArg === "string" ? { flags: callArg } : (callArg ?? undefined),
+      pluginOptions,
+    );
+
+    return regex({ ...regexOptions, subclass: false })(
       { raw: node.quasi.quasis.map((quasi) => quasi.value.raw) },
       ...expressions,
     );
@@ -48,10 +119,10 @@ const transformTaggedTemplateExpression = (
  */
 const transformRegexSource = (
   node: Node,
-  regexTagOptions: RegexTagOptions & { subclass: false },
+  pluginOptions?: Options,
 ): InterpolatedValue | null => {
   if (node.type === "TaggedTemplateExpression") {
-    return transformTaggedTemplateExpression(node, regexTagOptions);
+    return transformTaggedTemplateExpression(node, pluginOptions);
   }
   if (node.type === "Literal" && typeof node.value === "string") {
     return node.value;
@@ -68,7 +139,7 @@ const transformRegexSource = (
   // function
   if (node.type === "TemplateLiteral") {
     const expressions = node.expressions.map((expression) =>
-      transformRegexSource(expression, regexTagOptions),
+      transformRegexSource(expression, pluginOptions),
     );
     return String.raw(
       { raw: node.quasis.map((quasi) => quasi.value.cooked ?? "") },
@@ -81,10 +152,7 @@ const transformRegexSource = (
     node.callee.name === "RegExp" &&
     node.arguments[0] !== undefined
   ) {
-    const regexString = transformRegexSource(
-      node.arguments[0],
-      regexTagOptions,
-    );
+    const regexString = transformRegexSource(node.arguments[0], pluginOptions);
     if (typeof regexString === "string") {
       const flags =
         node.arguments[1]?.type === "Literal" &&
@@ -100,6 +168,7 @@ const transformRegexSource = (
 };
 
 export {
+  getRegexCallArg,
   isRegexTaggedTemplateExpression,
   transformRegexSource,
   transformTaggedTemplateExpression,

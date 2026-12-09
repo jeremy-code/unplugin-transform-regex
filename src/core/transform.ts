@@ -1,11 +1,5 @@
 import { MagicString } from "magic-string";
-import {
-  Visitor,
-  parseSync,
-  type Node,
-  type TaggedTemplateExpression,
-} from "oxc-parser";
-import type { RegexTagOptions } from "regex";
+import { Visitor, parseSync } from "oxc-parser";
 import type { TransformResult } from "unplugin";
 
 import type { Options } from "../types.js";
@@ -13,56 +7,6 @@ import {
   isRegexTaggedTemplateExpression,
   transformTaggedTemplateExpression,
 } from "./transformRegexSource.js";
-import { getSimpleObject, isObject } from "./utils.js";
-
-const isSimpleOptionsObject = (options: unknown): options is RegexTagOptions =>
-  isObject(options) &&
-  (("flags" in options && typeof options.flags === "string") ||
-    ("force" in options && isObject(options.force)) ||
-    ("disable" in options && isObject(options.disable)));
-
-const getSimpleOptionsObject = (node: Node): RegexTagOptions | null => {
-  const options = getSimpleObject(node);
-  if (isSimpleOptionsObject(options)) {
-    return options;
-  }
-  return null;
-};
-
-const getRegexCallArg = (
-  node: TaggedTemplateExpression,
-): string | RegexTagOptions | null => {
-  const args = node.tag.type == "CallExpression" ? node.tag.arguments : [];
-
-  if (args[0] !== undefined) {
-    const arg = args[0];
-    // This means that template strings and `String.raw` won't count, but since
-    // a string implies regex flags and there really isn't any point in using
-    // literals for that, this is (hopefully) fine
-    const options =
-      arg.type === "Literal" && typeof arg.value === "string"
-        ? arg.value
-        : getSimpleOptionsObject(arg);
-    if (options !== null) {
-      return options;
-    }
-  }
-  return null;
-};
-
-function getRegexOptions(
-  callArg: string | RegexTagOptions,
-  pluginOptions: Options,
-): RegexTagOptions {
-  const options: RegexTagOptions =
-    typeof callArg === "string" ? { flags: callArg } : callArg;
-  // The optimizer doesn't support flag v
-  if (pluginOptions.disableUnicodeSets || pluginOptions.optimize) {
-    options.disable ??= {};
-    options.disable.v = true;
-  }
-  return options;
-}
 
 const getOptimizedRegex = (
   optimizer: typeof import("regexp-tree") | null,
@@ -109,25 +53,7 @@ const transformRegex = async (
         return;
       }
 
-      let regexOptions: string | RegexTagOptions | null = null;
-
-      if (
-        node.tag.type === "CallExpression" &&
-        node.tag.arguments.length === 1
-      ) {
-        const callArg = getRegexCallArg(node);
-        if (callArg === null) {
-          return;
-        }
-        regexOptions = getRegexOptions(callArg, options);
-      } else {
-        regexOptions = getRegexOptions({}, options);
-      }
-
-      let re = transformTaggedTemplateExpression(node, {
-        ...regexOptions,
-        subclass: false,
-      });
+      let re = transformTaggedTemplateExpression(node, options);
 
       if (
         re === null ||
@@ -138,7 +64,7 @@ const transformRegex = async (
       ) {
         return;
       }
-      if (options.optimize && !regexOptions.force?.v) {
+      if (options.optimize && re.flags.includes("v")) {
         re = getOptimizedRegex(optimizer, re);
       }
       magicString.overwrite(node.start, node.end, `/${re.source}/${re.flags}`);
