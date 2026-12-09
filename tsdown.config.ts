@@ -19,20 +19,19 @@ const tsdownConfig = defineConfig({
   // https://github.com/rolldown/tsdown/issues/875
   exports: {
     customExports(exports) {
-      return Object.fromEntries(
-        Object.entries(exports).map(([exportKey, exportedFile]) => {
+      return Object.entries(exports).reduce<Record<string, unknown>>(
+        (acc, [exportKey, exportedFile]) => {
           const { root, dir, ext, name } = parse(exportedFile);
-          if (ext === ".js") {
-            return [
-              exportKey,
-              {
-                types: format({ root, dir, name, ext: ".d.ts" }),
-                default: exportedFile,
-              },
-            ];
-          }
-          return [exportKey, exportedFile];
-        }),
+          acc[exportKey] =
+            ext === ".js"
+              ? {
+                  types: format({ root, dir, name, ext: ".d.ts" }),
+                  default: exportedFile,
+                }
+              : exportedFile;
+          return acc;
+        },
+        {},
       );
     },
   },
