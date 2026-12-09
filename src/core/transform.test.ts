@@ -159,6 +159,24 @@ describe("transformRegex", () => {
     );
   });
 
+  it("should return null for dynamic options", async () => {
+    const inputs = [
+      dedent`
+        import { regex } from "regex";
+        const plugin = (x) => x;
+        regex({ flags: "g", unicodeSetsPlugin: plugin })\`a+\`;
+      `,
+      dedent`
+        import { regex } from "regex";
+        const getFlags = () => "g";
+        regex({ flags: getFlags(), disable: { x: true } })\`a+\`;
+      `,
+    ];
+    inputs.forEach(async (input) =>
+      expect(await transformRegex(input, "foo.js")).toBe(null),
+    );
+  });
+
   it("should return valid RegExp", async () => {
     const input = dedent`
       import { regex } from "regex";
