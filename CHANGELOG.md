@@ -1,5 +1,13 @@
 # unplugin-transform-regex
 
+## 0.0.5
+
+### Patch Changes
+
+- [`0e44926`](https://github.com/jeremy-code/unplugin-transform-regex/commit/0e44926094e952cc5ad962b995d4a268718686bb) Thanks [@jeremy-code](https://github.com/jeremy-code)! - fix: declare types for plugin exports
+
+  - Otherwise, it attempts to make the type `EsbuildPlugin` without the import
+
 ## 0.0.4
 
 ### Patch Changes
