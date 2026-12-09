@@ -2,6 +2,7 @@ import {
   type CallExpression,
   type Node,
   type TaggedTemplateExpression,
+  type TemplateLiteral,
 } from "oxc-parser";
 import { regex, type InterpolatedValue, type RegexTagOptions } from "regex";
 
@@ -73,17 +74,22 @@ const isRegexTaggedTemplateExpression = (node: TaggedTemplateExpression) =>
  * `RegExp` when the template function is `regex`. Returns null when the
  * template function is anything else, or a dynamic variable is involved.
  */
-const transformTaggedTemplateExpression = (
-  node: TaggedTemplateExpression,
+const transformTemplateExpressionOrLiteral = (
+  node: TaggedTemplateExpression | TemplateLiteral,
   pluginOptions?: Options,
 ): string | RegExp | null => {
-  const expressions = node.quasi.expressions.map((expression) =>
+  const expressions = (
+    node.type === "TaggedTemplateExpression" ? node.quasi : node
+  ).expressions.map((expression) =>
     transformRegexSource(expression, pluginOptions),
   );
   if (!isNonNullArray(expressions)) {
     return null;
   }
-  if (isRegexTaggedTemplateExpression(node)) {
+  if (
+    node.type === "TaggedTemplateExpression" &&
+    isRegexTaggedTemplateExpression(node)
+  ) {
     const callArg =
       node.tag.type === "CallExpression" ? getRegexCallArg(node.tag) : null;
 
@@ -111,6 +117,12 @@ const transformTaggedTemplateExpression = (
       ...expressions,
     );
   }
+  if (node.type === "TemplateLiteral") {
+    return String.raw(
+      { raw: node.quasis.map((quasi) => quasi.value.cooked ?? "") },
+      ...expressions,
+    );
+  }
   return null;
 };
 
@@ -121,8 +133,11 @@ const transformRegexSource = (
   node: Node,
   pluginOptions?: Options,
 ): InterpolatedValue | null => {
-  if (node.type === "TaggedTemplateExpression") {
-    return transformTaggedTemplateExpression(node, pluginOptions);
+  if (
+    node.type === "TaggedTemplateExpression" ||
+    node.type === "TemplateLiteral"
+  ) {
+    return transformTemplateExpressionOrLiteral(node, pluginOptions);
   }
   if (node.type === "Literal" && typeof node.value === "string") {
     return node.value;
@@ -133,18 +148,6 @@ const transformRegexSource = (
   if (node.type === "Literal" && "regex" in node) {
     const { flags, pattern } = node.regex;
     return new RegExp(pattern, flags);
-  }
-  // Since `TaggedTemplateExpression.quasi` is never passed into
-  // `transformRegexSource`, this is always a bare template literal with no
-  // function
-  if (node.type === "TemplateLiteral") {
-    const expressions = node.expressions.map((expression) =>
-      transformRegexSource(expression, pluginOptions),
-    );
-    return String.raw(
-      { raw: node.quasis.map((quasi) => quasi.value.cooked ?? "") },
-      ...expressions,
-    );
   }
   if (
     node.type === "NewExpression" &&
@@ -171,5 +174,5 @@ export {
   getRegexCallArg,
   isRegexTaggedTemplateExpression,
   transformRegexSource,
-  transformTaggedTemplateExpression,
+  transformTemplateExpressionOrLiteral,
 };

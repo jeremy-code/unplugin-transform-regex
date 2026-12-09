@@ -5,7 +5,7 @@ import type { TransformResult } from "unplugin";
 import type { Options } from "../types.js";
 import {
   isRegexTaggedTemplateExpression,
-  transformTaggedTemplateExpression,
+  transformTemplateExpressionOrLiteral,
 } from "./transformRegexSource.js";
 
 const getOptimizedRegex = (
@@ -53,7 +53,7 @@ const transformRegex = async (
         return;
       }
 
-      let re = transformTaggedTemplateExpression(node, options);
+      let re = transformTemplateExpressionOrLiteral(node, options);
 
       if (
         re === null ||

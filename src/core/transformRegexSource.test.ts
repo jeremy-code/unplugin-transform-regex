@@ -159,7 +159,7 @@ describe("transformRegexSource", () => {
   });
 });
 
-describe("transformTaggedTemplateExpression", () => {
+describe("transformTemplateExpressionOrLiteral", () => {
   it.for<[string, Node, string | RegExp]>([
     [
       "String.raw",
