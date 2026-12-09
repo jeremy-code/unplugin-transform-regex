@@ -1,6 +1,6 @@
-import type { Node } from "oxc-parser";
+import { parseSync, type Node } from "oxc-parser";
 import type { InterpolatedValue } from "regex";
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, assert } from "vitest";
 
 import { transformRegexSource } from "./transformRegexSource.js";
 
@@ -315,5 +315,25 @@ describe("transformTaggedTemplateExpression", () => {
     ],
   ])("%s", ([, node, expected]) => {
     expect(transformRegexSource(node)).toEqual(expected);
+  });
+
+  it("returns valid RegExp from RegExp constructor", () => {
+    const input =
+      'new RegExp(`${"\\\\d{4}"}-${String.raw`\\d{2}`}-${`\\\\d{${2}}`}`)';
+    const statement = parseSync("foo.js", input).program.body[0];
+    assert(statement?.type === "ExpressionStatement");
+    const regex = transformRegexSource(statement.expression);
+    assert.instanceOf(regex, RegExp);
+    expect(regex.test("2020-20-20")).toBe(true);
+  });
+
+  it("returns valid RegExp from regex template string", () => {
+    const input =
+      'regex`\\d{${4}}${"-"}\\d{${2}}-${new RegExp(String.raw`\\d{2}`)}`';
+    const statement = parseSync("foo.js", input).program.body[0];
+    assert(statement?.type === "ExpressionStatement");
+    const regex = transformRegexSource(statement.expression);
+    assert.instanceOf(regex, RegExp);
+    expect(regex.test("2020-20-20")).toBe(true);
   });
 });
