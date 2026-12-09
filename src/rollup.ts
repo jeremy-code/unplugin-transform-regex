@@ -1,5 +1,5 @@
 import { unplugin } from "./index.js";
 
-const rollup = unplugin.rollup;
+const rollup: typeof unplugin.rollup = unplugin.rollup;
 export default rollup;
 export { rollup as "module.exports" };

@@ -1,5 +1,5 @@
 import { unplugin } from "./index.js";
 
-const esbuild = unplugin.esbuild;
+const esbuild: typeof unplugin.esbuild = unplugin.esbuild;
 export default esbuild;
 export { esbuild as "module.exports" };
