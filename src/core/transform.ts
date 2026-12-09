@@ -1,5 +1,5 @@
 import { MagicString } from "magic-string";
-import { parseSync } from "oxc-parser";
+import { parseSync, type ImportDeclarationSpecifier } from "oxc-parser";
 import { ScopeTracker, walk, type ScopeTrackerNode } from "oxc-walker";
 import type { TransformResult } from "unplugin";
 
@@ -8,6 +8,12 @@ import {
   isRegexTaggedTemplateExpression,
   transformTemplateExpressionOrLiteral,
 } from "./transformRegexSource.js";
+
+const isNamedRegexImport = (specifier: ImportDeclarationSpecifier): boolean =>
+  specifier.type === "ImportSpecifier" &&
+  (specifier.imported.type === "Identifier"
+    ? specifier.imported.name === "regex"
+    : specifier.imported.value === "regex");
 
 const getOptimizedRegex = (
   optimizer: typeof import("regexp-tree") | null,
@@ -67,7 +73,8 @@ const transformRegex = async (
         const regexDeclaration = scopeTracker.getDeclaration("regex");
         if (!(
           regexDeclaration?.type === "Import" &&
-          regexDeclaration.importNode.source.value === "regex"
+          regexDeclaration.importNode.source.value === "regex" &&
+          isNamedRegexImport(regexDeclaration.node)
         )) {
           return;
         }
