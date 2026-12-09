@@ -1,12 +1,35 @@
 import { fileURLToPath } from "node:url";
 
 import { nodeResolve } from "@rollup/plugin-node-resolve";
+import { format } from "oxfmt";
 import { rolldown, type OutputChunk } from "rolldown";
 import { rollup } from "rollup";
 import { build } from "vite";
 import { expect, it, describe } from "vitest";
 
 import pluginTransformRegex from "../src/index.js";
+
+describe("example for README.md", () => {
+  it("works with Rolldown", async () => {
+    const bundle = await rolldown({
+      input: fileURLToPath(new URL("./fixtures/example.ts", import.meta.url)),
+      plugins: [pluginTransformRegex.rolldown()],
+      experimental: { attachDebugInfo: "none" },
+    });
+    const { output } = await bundle.generate({ format: "es" });
+    const formattedOutput = await format(
+      output[0].preliminaryFileName,
+      output[0].code,
+      {
+        ...(await import("../.oxfmtrc.json", { with: { type: "json" } })),
+      },
+    );
+
+    await expect(formattedOutput.code).toMatchFileSnapshot(
+      "__file_snapshots__/example.ts",
+    );
+  });
+});
 
 describe.for(
   ["basic.ts", "nested.ts"].map((filename) =>

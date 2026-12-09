@@ -104,6 +104,59 @@ export default {
 
 ## Usage
 
+The plugin attempts to turn any usage of the `regex` import from the `regex` package as a template literal into a native JavaScript `RegExp`. This only works for any interpolated variables that are declared in the same file. If you need support for imported constants, consider a plugin like [comptime](https://github.com/lukeed/comptime).
+
+In other words, when using it as a plugin for Rolldown, it turns this:
+
+<!-- [[[cog
+from pathlib import Path
+
+import cog
+
+cog.outl(
+    f"\n```ts\n"
+    f"{"".join(Path("test/fixtures/example.ts").read_text())}"
+    f"```\n"
+)
+
+cog.outl("into this:")
+
+cog.outl(
+    f"\n```ts\n"
+    f"{"".join(Path("test/__file_snapshots__/example.ts").read_text())}"
+    f"```\n"
+)
+]]] -->
+
+```ts
+import { regex } from "regex";
+
+const yearRegex = /\d{4}(?:\d{2})?/;
+const monthRegex = /\d{2}/;
+const dayRegex = /\d{2}/;
+const dateRegex = regex`${yearRegex}-${monthRegex}-${dayRegex}`;
+const dateTimeRegex = regex`
+  # Year may be 4 or 6 digits
+  ${dateRegex}
+  T
+  # Seconds is optional
+  \d{2}:\d{2}(?::\d{2})?
+  Z
+`;
+export { dateRegex, dateTimeRegex };
+```
+
+into this:
+
+```ts
+const dateRegex = /(?:\d{4}(?:\d{2})?)-(?:\d{2})-(?:\d{2})/v;
+const dateTimeRegex =
+  /(?:\d{4}(?:\d{2})?)-(?:\d{2})-(?:\d{2})T\d{2}:\d{2}(?::\d{2})?(?:)Z/v;
+export { dateRegex, dateTimeRegex };
+```
+
+<!-- [[[end]]] -->
+
 <!-- [[[cog
 from pathlib import Path
 
