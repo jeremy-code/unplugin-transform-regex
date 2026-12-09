@@ -1,5 +1,23 @@
 # unplugin-transform-regex
 
+## 0.0.4
+
+### Patch Changes
+
+- [`fb6dc85`](https://github.com/jeremy-code/unplugin-transform-regex/commit/fb6dc85fcb9323546b04f862755c11df49bff082) Thanks [@jeremy-code](https://github.com/jeremy-code)! - fix: skip walking nodes after regex transformation
+
+  - This caused an error with nested templates (Cannot split a chunk that has already been edited)
+
+- [`b24a23a`](https://github.com/jeremy-code/unplugin-transform-regex/commit/b24a23aafc423c3a5a8a1b3d4bab19eef520323f) Thanks [@jeremy-code](https://github.com/jeremy-code)! - fix: verify regex import corresponds to regex function
+
+- [`64f6959`](https://github.com/jeremy-code/unplugin-transform-regex/commit/64f6959f87fdaa53ec6c45a41ce63aeac0ac8452) Thanks [@jeremy-code](https://github.com/jeremy-code)! - fix: filter node_modules in transform
+
+- [`10b0c8b`](https://github.com/jeremy-code/unplugin-transform-regex/commit/10b0c8b835f0001cb14353dd99566036f34c9bb8) Thanks [@jeremy-code](https://github.com/jeremy-code)! - fix: handle optional whitespace in regex import statements
+
+  - Previously, ignored `import{regex}from"regex"`
+
+- [`ed8b505`](https://github.com/jeremy-code/unplugin-transform-regex/commit/ed8b505cf90837710ba336129e35a5a5e58e6832) Thanks [@jeremy-code](https://github.com/jeremy-code)! - fix: return null whenever options have dynamic components
+
 ## 0.0.3
 
 ### Patch Changes
