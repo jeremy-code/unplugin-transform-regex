@@ -3,7 +3,6 @@ import { describe, it, expect } from "vitest";
 
 import type { Options } from "../types.js";
 import { transformRegex } from "./transform.js";
-import { isObject } from "./utils.js";
 
 describe("transformRegex", () => {
   it.for<[string, string | null, ...([Options] | [])]>([
@@ -112,10 +111,9 @@ describe("transformRegex", () => {
       `,
     ],
   ])("%s", async ([code, expected, options]) => {
-    const output = await transformRegex(code, "foo.js", options);
-    expect(isObject(output) && "code" in output ? output.code : output).toEqual(
-      expected,
-    );
+    expect(
+      (await transformRegex(code, "foo.js", options))?.code ?? null,
+    ).toEqual(expected);
   });
 
   it("should throw when features used are disabled", async () => {
@@ -209,13 +207,12 @@ describe("transformRegex", () => {
       const datetime = regex\`\${date}T\${time}\`;
     `;
 
-    const output = await transformRegex(input, "foo.js", {
-      removeImport: true,
-    });
-    const code =
-      isObject(output) && "code" in output
-        ? output.code
-        : (output?.toString() ?? "");
+    const code = (
+      await transformRegex(input, "foo.js", {
+        removeImport: true,
+      })
+    )?.code;
+
     // oxlint-disable-next-line typescript/no-implied-eval -- the input is controlled by us + this is testing
     const dateRegex: RegExp = new Function(
       dedent`

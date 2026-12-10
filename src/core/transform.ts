@@ -1,4 +1,4 @@
-import { MagicString } from "magic-string";
+import { MagicString, type SourceMap } from "magic-string";
 import { parseSync, type ImportDeclarationSpecifier } from "oxc-parser";
 import {
   ScopeTracker,
@@ -6,7 +6,6 @@ import {
   walk,
   type ScopeTrackerNode,
 } from "oxc-walker";
-import type { TransformResult } from "unplugin";
 
 import type { Options } from "../types.js";
 import {
@@ -43,7 +42,7 @@ const transformRegex = async (
   code: string,
   id: string,
   options: Options = {},
-): Promise<TransformResult | null> => {
+): Promise<{ code: string; map: SourceMap } | null> => {
   const { program, errors } = parseSync(id, code);
 
   if (errors.length > 0) {
