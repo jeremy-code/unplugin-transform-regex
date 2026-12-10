@@ -1,4 +1,4 @@
-import { type Node, type TaggedTemplateExpression } from "oxc-parser";
+import type { Node } from "oxc-parser";
 
 /**
  * Returns null if any property is not statically initialized.
@@ -36,7 +36,7 @@ const getSimpleObject = (node: Node): Record<PropertyKey, unknown> | null => {
 
 const isObject = (val: unknown) => typeof val === "object" && val !== null;
 
-const isStringRaw = (node: Node): node is TaggedTemplateExpression =>
+const isStringRaw = (node: Node): boolean =>
   node.type === "TaggedTemplateExpression" &&
   node.tag.type === "MemberExpression" &&
   !node.tag.computed &&

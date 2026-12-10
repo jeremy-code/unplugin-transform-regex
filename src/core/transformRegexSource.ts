@@ -127,7 +127,7 @@ const transformTemplateExpressionOrLiteral = (
       ...expressions,
     );
   }
-  if (isStringRaw(node)) {
+  if (node.type === "TaggedTemplateExpression" && isStringRaw(node)) {
     return String.raw(
       { raw: node.quasi.quasis.map((quasi) => quasi.value.raw) },
       ...expressions,
