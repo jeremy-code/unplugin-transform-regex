@@ -1,5 +1,17 @@
 # unplugin-transform-regex
 
+## 0.0.6
+
+### Patch Changes
+
+- [`aa15381`](https://github.com/jeremy-code/unplugin-transform-regex/commit/aa153819ad641c29c332d8aacafd89d032b6e78d) Thanks [@jeremy-code](https://github.com/jeremy-code)! - fix: fix logic bug in optimizing regex when unicodeSets is disabled
+
+  - Previously, it only did it when it was enabled
+
+- [`84dca95`](https://github.com/jeremy-code/unplugin-transform-regex/commit/84dca958da2829c72ed4511f97540fd2612dbe88) Thanks [@jeremy-code](https://github.com/jeremy-code)! - fix: support RegExp constructor without new
+
+- [`0dc8055`](https://github.com/jeremy-code/unplugin-transform-regex/commit/0dc80555a3b45b5a28bf5b67a43eb4d5d3b068fc) Thanks [@jeremy-code](https://github.com/jeremy-code)! - fix: export Options in entry point
+
 ## 0.0.5
 
 ### Patch Changes
