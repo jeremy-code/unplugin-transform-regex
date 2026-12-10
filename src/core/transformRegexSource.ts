@@ -175,7 +175,7 @@ const transformRegexSource = (
     return new RegExp(pattern, flags);
   }
   if (
-    node.type === "NewExpression" &&
+    (node.type === "NewExpression" || node.type === "CallExpression") &&
     node.callee.type === "Identifier" &&
     node.callee.name === "RegExp" &&
     node.arguments[0] !== undefined
