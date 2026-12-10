@@ -1,6 +1,11 @@
 import { MagicString } from "magic-string";
 import { parseSync, type ImportDeclarationSpecifier } from "oxc-parser";
-import { ScopeTracker, walk, type ScopeTrackerNode } from "oxc-walker";
+import {
+  ScopeTracker,
+  ScopeTrackerImport,
+  walk,
+  type ScopeTrackerNode,
+} from "oxc-walker";
 import type { TransformResult } from "unplugin";
 
 import type { Options } from "../types.js";
@@ -50,7 +55,9 @@ const transformRegex = async (
 
   const magicString = new MagicString(code);
   const scopeTracker = new ScopeTracker();
-  // Cache evaluatedNodes per file
+  // Cache evaluatedNodes per file. Since ScopeTrackerNode maps to declarations,
+  // referential equality can be used here since shadowed identifiers map to
+  // different nodes
   const evaluatedNodes = new WeakMap<
     ScopeTrackerNode,
     string | number | RegExp | null
@@ -60,6 +67,9 @@ const transformRegex = async (
   walk(program, {
     scopeTracker,
     enter(node) {
+      // For compatibility with babel-plugin-transform-regex. It removes all
+      // imports, which is probably not ideal, but since bundler DCE should be
+      // preferred, let's keep it as-is.
       if (node.type === "ImportDeclaration") {
         if (options.removeImport && node.source.value === "regex") {
           magicString.remove(node.start, node.end);
@@ -67,6 +77,7 @@ const transformRegex = async (
         return;
       }
       if (node.type == "TaggedTemplateExpression") {
+        // TODO: Ignores renamed regex functions
         if (!isRegexTaggedTemplateExpression(node)) {
           return;
         }
@@ -75,7 +86,7 @@ const transformRegex = async (
         // package
         const regexDeclaration = scopeTracker.getDeclaration("regex");
         if (!(
-          regexDeclaration?.type === "Import" &&
+          regexDeclaration instanceof ScopeTrackerImport &&
           regexDeclaration.importNode.source.value === "regex" &&
           isNamedRegexImport(regexDeclaration.node)
         )) {
@@ -94,7 +105,7 @@ const transformRegex = async (
           // `transformTaggedTemplateExpression` will only ever output a string
           // when the template function is `String.raw` or it is a bare string
           // literal, which we know is already not true. Hence, this is only to
-          // satisify the type checker.
+          // satisfy the type checker.
           typeof re === "string"
         ) {
           return;

@@ -65,7 +65,7 @@ describe.for(
     });
     const output = Array.isArray(result) ? result[0] : result;
     if (output === undefined || !("output" in output)) {
-      throw new Error("Vite produced no ouput chunks");
+      throw new Error("Vite produced no output chunks");
     }
     const mainChunk = output.output.find(
       (chunk): chunk is OutputChunk => chunk.type === "chunk" && chunk.isEntry,

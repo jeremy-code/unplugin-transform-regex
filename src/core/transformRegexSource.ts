@@ -4,7 +4,11 @@ import type {
   TaggedTemplateExpression,
   TemplateLiteral,
 } from "oxc-parser";
-import type { ScopeTracker, ScopeTrackerNode } from "oxc-walker";
+import {
+  ScopeTrackerVariable,
+  type ScopeTracker,
+  type ScopeTrackerNode,
+} from "oxc-walker";
 import { regex, type RegexTagOptions } from "regex";
 
 import type { Options } from "../types.js";
@@ -217,7 +221,7 @@ const transformRegexSource = (
     }
 
     if (
-      declaration.type !== "Variable" ||
+      !(declaration instanceof ScopeTrackerVariable) ||
       // `let` is explicitly mutable. While `var` is also mutable, there are use
       // cases where it may be used due to TDZ mechanics.
       declaration.variableNode.kind === "let"
