@@ -11,11 +11,7 @@ export const unplugin = /* #__PURE__ */ createUnplugin<Options | undefined>(
       filter: {
         id: { include: [/\.[cm]?[jt]sx?$/], exclude: [/node_modules/] },
         code: {
-          include: [
-            /from\s*['"]regex['"]/,
-            /import\(\s*['"]regex['"]\s*\)/,
-            /require\(\s*['"]regex['"]\s*\)/,
-          ],
+          include: [/from\s*['"]regex['"]/, /import\(\s*['"]regex['"]\s*\)/],
         },
       },
       async handler(code, id) {
