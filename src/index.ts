@@ -3,9 +3,9 @@ import { createUnplugin } from "unplugin";
 import { transformRegex } from "./core/transform.js";
 import type { Options } from "./types.js";
 
-export const unplugin = /* #__PURE__ */ createUnplugin<Options | undefined>(
+const unplugin = /* #__PURE__ */ createUnplugin<Options | undefined, false>(
   (options) => ({
-    name: "unplugin-regex",
+    name: "unplugin-transform-regex",
     enforce: "pre",
     transform: {
       filter: {
@@ -29,4 +29,5 @@ export const unplugin = /* #__PURE__ */ createUnplugin<Options | undefined>(
   }),
 );
 
+export { unplugin, type Options };
 export default unplugin;
