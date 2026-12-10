@@ -99,7 +99,8 @@ const transformRegex = async (
         ) {
           return;
         }
-        if (options.optimize && re.flags.includes("v")) {
+        // The optimizer doesn't support flag v
+        if (options.optimize && !re.unicodeSets) {
           re = getOptimizedRegex(optimizer, re);
         }
         magicString.overwrite(
