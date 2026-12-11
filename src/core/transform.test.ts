@@ -5,8 +5,9 @@ import type { Options } from "../types.js";
 import { transformRegex } from "./transform.js";
 
 describe("transformRegex", () => {
-  it.for<[string, string | null, ...([Options] | [])]>([
+  it.for<[string, string, string | null, ...([Options] | [])]>([
     [
+      "simple",
       dedent`
         import { regex } from "regex";
         regex\`.*\`;
@@ -17,6 +18,7 @@ describe("transformRegex", () => {
       `,
     ],
     [
+      "removeImport option",
       dedent`
         import { regex } from "regex";
         regex\`.*\`;
@@ -25,6 +27,40 @@ describe("transformRegex", () => {
       { removeImport: true },
     ],
     [
+      "headerComment option",
+      dedent`
+        import { regex } from "regex";
+        regex\`.*\`;
+      `,
+      dedent`
+        /*
+        Hello world!
+        */
+        import { regex } from "regex";
+        /.*/v;
+      `,
+      { headerComment: "Hello world!" },
+    ],
+    [
+      "disableUnicodeSets option",
+      dedent`
+        import { regex } from "regex";
+        regex\`.*\`;
+      `,
+      "\n/.*/u;",
+      { removeImport: true, disableUnicodeSets: true },
+    ],
+    [
+      "optimize option",
+      dedent`
+        import { regex } from "regex";
+        regex\`\u0061\`;
+      `,
+      "\n/a/u;",
+      { removeImport: true, disableUnicodeSets: true, optimize: true },
+    ],
+    [
+      "inline interpolations",
       dedent`
         import { regex } from "regex";
         regex\`\${1}-\${"2"}-\${String.raw\`3\`}-\${new RegExp("4")}\`;
@@ -35,6 +71,7 @@ describe("transformRegex", () => {
       `,
     ],
     [
+      "RegExp interpolation with flag",
       dedent`
         import { regex } from "regex";
         regex\`\${new RegExp("a", "i")}\`;
@@ -45,6 +82,7 @@ describe("transformRegex", () => {
       `,
     ],
     [
+      "regex function",
       dedent`
         import { regex } from "regex";
         regex("g")\`a\`;
@@ -55,6 +93,7 @@ describe("transformRegex", () => {
       `,
     ],
     [
+      "dynamic callArg for regex function",
       dedent`
         import { regex } from "regex";
         const callArg = "g";
@@ -63,6 +102,7 @@ describe("transformRegex", () => {
       null,
     ],
     [
+      "dynamic variable",
       dedent`
         import { regex } from "regex";
         const a = ".";
@@ -75,6 +115,7 @@ describe("transformRegex", () => {
       `,
     ],
     [
+      "reassigned variable",
       dedent`
         import { regex } from "regex";
         const a = ".";
@@ -89,6 +130,7 @@ describe("transformRegex", () => {
       `,
     ],
     [
+      "nested regex",
       dedent`
         import { regex } from "regex";
         regex\`a\${regex\`b\`}\`;
@@ -99,6 +141,7 @@ describe("transformRegex", () => {
       `,
     ],
     [
+      "multiple declarations",
       dedent`
         import { regex } from "regex";
         const a = "a", b = "b";
@@ -110,7 +153,7 @@ describe("transformRegex", () => {
         /b/v;
       `,
     ],
-  ])("%s", async ([code, expected, options]) => {
+  ])("%s", async ([, code, expected, options]) => {
     expect(
       (await transformRegex(code, "foo.js", options))?.code ?? null,
     ).toEqual(expected);
