@@ -1,4 +1,14 @@
+import type { FilterPattern } from "unplugin";
+
 interface Options {
+  /**
+   * @default [/\.[cm]?[jt]sx?$/]
+   */
+  include?: FilterPattern;
+  /**
+   * @default [/node_modules/]
+   */
+  exclude?: FilterPattern;
   /**
    * Remove imports from `regex` after transforming the file.
    *
