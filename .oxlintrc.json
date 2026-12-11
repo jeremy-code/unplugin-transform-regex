@@ -1,11 +1,24 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["typescript", "unicorn", "oxc", "import", "eslint"],
+  "plugins": [
+    "eslint",
+    "unicorn",
+    "typescript",
+    "oxc",
+    "import",
+    "jsdoc",
+    "vitest",
+    "promise",
+    "node"
+  ],
   "categories": {
     "correctness": "error",
+    "perf": "warn",
     "suspicious": "warn"
   },
-  "rules": {},
+  "rules": {
+    "vitest/consistent-test-it": "warn"
+  },
   "env": {
     "builtin": true
   },
