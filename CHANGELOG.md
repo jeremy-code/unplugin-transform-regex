@@ -1,5 +1,11 @@
 # unplugin-transform-regex
 
+## 0.0.7
+
+### Patch Changes
+
+- [`47a19c1`](https://github.com/jeremy-code/unplugin-transform-regex/commit/47a19c18b3debee5b6c30ed9489405b4a93eb295) Thanks [@jeremy-code](https://github.com/jeremy-code)! - feat: support compiling RegExp.source
+
 ## 0.0.6
 
 ### Patch Changes
