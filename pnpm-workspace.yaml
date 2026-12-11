@@ -17,4 +17,5 @@ shellEmulator: true
 
 # Settings documented elsewhere
 patchedDependencies:
+  # https://github.com/slevithan/regex/pull/41
   regex: patches/regex.patch
