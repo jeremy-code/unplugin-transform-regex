@@ -32,9 +32,17 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
+    "./bun": {
+      "types": "./dist/bun.d.ts",
+      "default": "./dist/bun.js"
+    },
     "./esbuild": {
       "types": "./dist/esbuild.d.ts",
       "default": "./dist/esbuild.js"
+    },
+    "./farm": {
+      "types": "./dist/farm.d.ts",
+      "default": "./dist/farm.js"
     },
     "./rolldown": {
       "types": "./dist/rolldown.d.ts",
@@ -51,6 +59,10 @@
     "./types": {
       "types": "./dist/types.d.ts",
       "default": "./dist/types.js"
+    },
+    "./unloader": {
+      "types": "./dist/unloader.d.ts",
+      "default": "./dist/unloader.js"
     },
     "./vite": {
       "types": "./dist/vite.d.ts",
