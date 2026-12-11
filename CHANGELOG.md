@@ -1,5 +1,13 @@
 # unplugin-transform-regex
 
+## 0.0.8
+
+### Patch Changes
+
+- [`33d101f`](https://github.com/jeremy-code/unplugin-transform-regex/commit/33d101fbfe6d72f34e5636c9ce2b0e42e700e149) Thanks [@jeremy-code](https://github.com/jeremy-code)! - feat: add include/exclude in plugin options
+
+- [`67408c8`](https://github.com/jeremy-code/unplugin-transform-regex/commit/67408c80f6dc3137ff72ec0bd855190fe3af9718) Thanks [@jeremy-code](https://github.com/jeremy-code)! - chore: add entry points for bun, farm, unloader
+
 ## 0.0.7
 
 ### Patch Changes

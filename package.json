@@ -1,6 +1,6 @@
 {
   "name": "unplugin-transform-regex",
-  "version": "0.0.7",
+  "version": "0.0.8",
   "description": "unplugin plugin for compiling to native RegExp",
   "keywords": [
     "esbuild",
