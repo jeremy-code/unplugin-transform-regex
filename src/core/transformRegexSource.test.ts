@@ -154,6 +154,39 @@ describe("transformRegexSource", () => {
       },
       "1",
     ],
+    [
+      "output",
+      {
+        type: "ExpressionStatement",
+        start: 0,
+        end: 10,
+        expression: {
+          type: "MemberExpression",
+          start: 0,
+          end: 10,
+          object: {
+            type: "Literal",
+            start: 0,
+            end: 3,
+            value: /./,
+            raw: "/./",
+            regex: {
+              pattern: ".",
+              flags: "",
+            },
+          },
+          property: {
+            type: "Identifier",
+            start: 4,
+            end: 10,
+            name: "source",
+          },
+          computed: false,
+          optional: false,
+        },
+      },
+      ".",
+    ],
   ])("%s", ([, node, expected]) => {
     expect(transformRegexSource(node)).toBe(expected);
   });

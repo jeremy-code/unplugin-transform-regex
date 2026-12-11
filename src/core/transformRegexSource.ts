@@ -207,6 +207,20 @@ const transformRegexSource = (
       return new RegExp(regexString);
     }
   }
+  // /./.source
+  if (
+    node.type === "ExpressionStatement" &&
+    node.expression.type === "MemberExpression" &&
+    node.expression.property.type === "Identifier" &&
+    node.expression.property.name === "source"
+  ) {
+    const re = transformRegexSource(node.expression.object);
+    // Dynamic variable, non-RegExp with .source property, or something else
+    if (!(isObject(re) && re instanceof RegExp)) {
+      return null;
+    }
+    return re.source;
+  }
   if (node.type === "Identifier") {
     const declaration = scopeTracker?.getDeclaration(node.name) ?? null;
     if (declaration === null) {
